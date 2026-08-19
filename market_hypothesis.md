@@ -29,9 +29,9 @@ Not all of these factors can be measured using public data.
 
 ---
 
-## 3. Initial Customer Segments
+## 3. Initial Customer asset_archetypes
 
-### Segment 1 — Complex Operational Assets With Identifiable Operators
+### asset_archetype 1 — Complex Operational Assets With Identifiable Operators
 
 Examples:
 - stadiums and arenas
@@ -47,7 +47,7 @@ These assets may combine high Scan-to-BIM value with relatively clear ownership/
 
 ---
 
-### Segment 2 — Portfolio Managers With Retrofit / Energy / Lifecycle Obligations
+### asset_archetype 2 — Portfolio Managers With Retrofit / Energy / Lifecycle Obligations
 
 Examples:
 - BIM Berliner Immobilienmanagement
@@ -64,7 +64,7 @@ However, public procurement and existing supplier relationships may make some of
 
 ---
 
-### Segment 3 — Heritage / Renovation-Sensitive Assets With an Active Trigger
+### asset_archetype 3 — Heritage / Renovation-Sensitive Assets With an Active Trigger
 
 Examples:
 - listed buildings undergoing renovation
@@ -184,7 +184,7 @@ Do not pretend we know:
 
 ## 7. Candidate Funnel
 
-3 segment hypotheses
+3 asset_archetype hypotheses
 
 → semantically relevant Berlin assets
 
