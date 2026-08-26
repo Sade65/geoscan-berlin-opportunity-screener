@@ -13,12 +13,12 @@ OUTPUT_CSV = Path("data/processed/candidate_pool_enriched.csv")
 
 MAX_RETRIES = 2
 RETRY_WAIT_SECONDS = 8
-REQUEST_PAUSE_SECONDS = 2
-
+REQUEST_PAUSE_SECONDS = 3
 
 def fetch_buildings_for_candidate(candidate_geom_wgs84):
     """
-    Fetch OSM buildings intersecting a candidate geometry.
+    Fetch OSM buildings using a bounding-box query, then filter locally
+    against the actual candidate geometry.
 
     Returns:
         buildings: GeoDataFrame
@@ -27,15 +27,18 @@ def fetch_buildings_for_candidate(candidate_geom_wgs84):
 
     tags = {"building": True}
 
+    minx, miny, maxx, maxy = candidate_geom_wgs84.bounds
+    bbox = (minx, miny, maxx, maxy)
+
     for attempt in range(1, MAX_RETRIES + 1):
         try:
             print(
-                f"  Fetching buildings "
+                f"  Fetching bbox buildings "
                 f"(attempt {attempt}/{MAX_RETRIES})..."
             )
 
-            buildings = ox.features_from_polygon(
-                candidate_geom_wgs84,
+            buildings = ox.features_from_bbox(
+                bbox,
                 tags=tags,
             )
 
@@ -49,6 +52,33 @@ def fetch_buildings_for_candidate(candidate_geom_wgs84):
                 )
 
             buildings = buildings.reset_index()
+
+            # Keep buildings that intersect the candidate site.
+            buildings = buildings[
+                buildings.geometry.intersects(
+                    candidate_geom_wgs84
+                )
+            ].copy()
+
+            if buildings.empty:
+                return (
+                    gpd.GeoDataFrame(
+                        geometry=[],
+                        crs="EPSG:4326",
+                    ),
+                    "no_features",
+                )
+
+            # Clip building geometry to the candidate boundary.
+            buildings["geometry"] = (
+                buildings.geometry.intersection(
+                    candidate_geom_wgs84
+                )
+            )
+
+            buildings = buildings[
+                ~buildings.geometry.is_empty
+            ].copy()
 
             return buildings, "success"
 
@@ -69,7 +99,6 @@ def fetch_buildings_for_candidate(candidate_geom_wgs84):
         ),
         "api_error",
     )
-
 
 def parse_levels(value):
     """
