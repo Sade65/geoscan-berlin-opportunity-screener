@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 import requests
 
 
@@ -61,16 +62,6 @@ def main():
                 f"{geom.area:,.0f} m²"
             )
 
-    minx, miny, maxx, maxy = target_geom.bounds
-
-    print("\nCandidate bbox:")
-    print(
-        round(minx, 2),
-        round(miny, 2),
-        round(maxx, 2),
-        round(maxy, 2),
-    )
-
     # Check that the WFS is available.
     capabilities_url = (
         f"{WFS_URL}"
@@ -93,57 +84,110 @@ def main():
 
     print("ALKIS WFS appears available.")
 
-    # Query ALKIS objects using the TU Berlin bbox.
-    url = (
-        f"{WFS_URL}"
-        "?SERVICE=WFS"
-        "&VERSION=2.0.0"
-        "&REQUEST=GetFeature"
-        "&TYPENAMES=alkis_gebaeude:gebaeude"
-        "&SRSNAME=EPSG:25833"
-        "&OUTPUTFORMAT=application/json"
-        f"&BBOX={minx},{miny},{maxx},{maxy},EPSG:25833"
-        "&COUNT=5000"
-    )
-
-    print("\nFetching ALKIS objects...")
-
-    alkis = gpd.read_file(url)
+    # Query each disconnected polygon component separately.
+    # This avoids one oversized bbox spanning geographically
+    # separated TU Berlin site areas and hitting the WFS count cap.
+    if target_geom.geom_type == "MultiPolygon":
+        components = list(target_geom.geoms)
+    else:
+        components = [target_geom]
 
     print(
-        f"ALKIS objects in bbox: {len(alkis)}"
+        f"\nQuerying ALKIS for "
+        f"{len(components)} candidate component(s)..."
     )
 
-    if alkis.empty:
-        print("No ALKIS features returned.")
+    all_alkis = []
+
+    for component_index, component_geom in enumerate(
+        components,
+        start=1,
+    ):
+        minx, miny, maxx, maxy = component_geom.bounds
+
+        print(
+            f"\nComponent "
+            f"{component_index}/{len(components)}"
+        )
+        print(
+            "  bbox:",
+            round(minx, 2),
+            round(miny, 2),
+            round(maxx, 2),
+            round(maxy, 2),
+        )
+
+        url = (
+            f"{WFS_URL}"
+            "?SERVICE=WFS"
+            "&VERSION=2.0.0"
+            "&REQUEST=GetFeature"
+            "&TYPENAMES=alkis_gebaeude:gebaeude"
+            "&SRSNAME=EPSG:25833"
+            "&OUTPUTFORMAT=application/json"
+            f"&BBOX={minx},{miny},{maxx},{maxy},EPSG:25833"
+            "&COUNT=5000"
+        )
+
+        print("  Fetching ALKIS objects...")
+        component_alkis = gpd.read_file(url)
+
+        print(
+            f"  Objects returned in bbox: "
+            f"{len(component_alkis)}"
+        )
+
+        if component_alkis.empty:
+            continue
+
+        component_alkis = component_alkis.to_crs(epsg=25833)
+
+        component_alkis = component_alkis[
+            component_alkis.geometry.intersects(component_geom)
+        ].copy()
+
+        print(
+            f"  Objects intersecting component: "
+            f"{len(component_alkis)}"
+        )
+
+        if component_alkis.empty:
+            continue
+
+        component_alkis["geometry"] = (
+            component_alkis.geometry.intersection(component_geom)
+        )
+
+        component_alkis = component_alkis[
+            ~component_alkis.geometry.is_empty
+        ].copy()
+
+        all_alkis.append(component_alkis)
+
+    if not all_alkis:
+        print("\nNo ALKIS objects intersected the candidate site.")
         return
 
-    alkis = alkis.to_crs(epsg=25833)
-
-    # Keep only objects actually intersecting
-    # the TU Berlin candidate geometry.
-    alkis = alkis[
-        alkis.geometry.intersects(
-            target_geom
-        )
-    ].copy()
+    alkis = gpd.GeoDataFrame(
+        pd.concat(all_alkis, ignore_index=True),
+        crs="EPSG:25833",
+    )
 
     print(
-        f"ALKIS objects intersecting site: "
+        f"\nCombined ALKIS rows before deduplication: "
         f"{len(alkis)}"
     )
 
-    # Calculate intersection geometry so we
-    # only measure area inside the candidate site.
-    alkis["geometry"] = (
-        alkis.geometry.intersection(
-            target_geom
+    if "uuid" in alkis.columns:
+        alkis = alkis.drop_duplicates(
+            subset=["uuid"],
+            keep="first",
         )
-    )
 
-    alkis = alkis[
-        ~alkis.geometry.is_empty
-    ].copy()
+    print(
+        f"Unique ALKIS objects after deduplication: "
+        f"{len(alkis)}"
+    )
 
     alkis["alkis_area_m2"] = (
         alkis.geometry.area

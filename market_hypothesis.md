@@ -225,3 +225,124 @@ The project succeeds if it helps answer:
 > Where should GeoScan investigate first, and why?
 
 The objective is commercially useful prioritisation, not technical sophistication.
+---
+
+## 10. Implemented v0.1 Approach and Evolved Commercial Framework
+
+The original framework above was intentionally defined before the data work.
+
+During implementation, the project evolved toward a simpler and more defensible structure.
+
+### 10.1 Working commercial opportunity framework
+
+The final conceptual logic is:
+
+**Opportunity attractiveness is approximately driven by:**
+
+**Need × Trigger × Portfolio multiplier × Value of certainty × Sales accessibility**
+
+divided by
+
+**Capture difficulty × Procurement friction**
+
+This is not implemented as a literal mathematical equation.
+
+It is a decision framework that explains which factors should influence business-development priority.
+
+### 10.2 Why the implemented model is simpler than the original planned score
+
+The project did not have labelled data showing who purchases Scan-to-BIM services.
+
+Therefore the final v0.1 deliberately avoids false precision.
+
+The implemented process uses:
+
+1. a transparent physical-complexity screen
+2. selective commercial enrichment
+3. a value versus accessibility matrix
+
+### 10.3 Implemented physical-complexity screen
+
+The physical screen uses four within-sample percentile signals:
+
+- ALKIS object count
+- maximum above-ground storeys
+- ALKIS building-function diversity
+- OSM site scale
+
+Their equal-weight average is used only to decide which sites deserve more expensive manual research.
+
+### 10.4 Implemented commercial enrichment
+
+For eight strategically varied finalists, the following fields were researched:
+
+- owner or operator
+- active renovation or modernization trigger
+- portfolio multiplier
+- sales accessibility
+- bounded pilot hypothesis
+- key unknown
+- evidence source
+
+The finalists were deliberately not selected as the simple top eight physical scores.
+
+The goal was to test different account and procurement hypotheses while avoiding repetitive research on multiple sites from the same organisational environment.
+
+### 10.5 Final scorecard
+
+The final shortlist uses four visible 0 to 5 dimensions:
+
+- physical suitability
+- why-now trigger
+- portfolio potential
+- accessibility
+
+Potential GeoScan value is represented as:
+
+`physical + trigger + portfolio`
+
+Accessibility remains separate.
+
+This preserves the distinction between:
+
+- high-value strategic accounts
+- potentially easier low-hanging-fruit accounts
+
+### 10.6 Public versus private procurement assumption
+
+Public-sector status is treated as a provisional indicator of higher procurement friction, not as a hard rule.
+
+The narrower reasoning is:
+
+- public-sector and public-institutional buying in Germany is more likely to involve formal procurement procedures, frameworks, thresholds, and multi-stage administrative processes
+- this can lengthen supplier-entry paths compared with some private accounts
+- private ownership does not guarantee easy procurement
+- public ownership does not guarantee difficult procurement
+
+The OECD Economic Survey Germany 2025 identifies administrative burden and public-procurement simplification as relevant areas for improving investment and competition.
+
+This assumption remains account-specific and must be validated in real business development.
+
+Reference:
+
+https://www.oecd.org/en/publications/oecd-economic-surveys-germany-2025_39d62aed-en.html
+
+### 10.7 Final interpretation principle
+
+The final model should always distinguish:
+
+**Observed fact**
+
+from
+
+**Proxy**
+
+from
+
+**Commercial hypothesis**
+
+from
+
+**Unknown**
+
+Missing information is never treated as evidence that a factor is absent.
